@@ -82,3 +82,80 @@ class FenwickTree2D:
             return 0
         s = self.prefix_sum
         return s(r, u) - s(l, u) - s(r, d) + s(l, d)
+
+
+# 使用例 1  ABC106 D - AtCoder Express 2
+# https://atcoder.jp/contests/abc106/tasks/abc106_d
+def solve_abc106_d():
+    from sys import stdin
+    input = stdin.buffer.readline
+
+    N, M, Q = map(int, input().split())
+    trains = [tuple(map(int, input().split())) for _ in range(M)]
+
+    # 1 本の列車を 1 点 (L, R) とみなす。同じ区間の列車も 1 本ずつ数える。
+    bit = FenwickTree2D(trains)
+    for L, R in trains:
+        bit.add(L, R, 1)
+
+    for _ in range(Q):
+        p, q = map(int, input().split())
+        # p <= L <= R <= q ⇔ L, R がともに [p, q+1) に入る。
+        print(bit.sum(p, p, q + 1, q + 1))
+
+
+# 使用例 2  Library Checker - Rectangle Sum
+# https://judge.yosupo.jp/problem/rectangle_sum
+def solve_rectangle_sum():
+    from sys import stdin
+    input = stdin.buffer.readline
+
+    N, Q = map(int, input().split())
+    points = [tuple(map(int, input().split())) for _ in range(N)]
+
+    # 座標の登録だけでは重みは 0。構築後に初期値を加算する。
+    bit = FenwickTree2D((x, y) for x, y, w in points)
+    for x, y, w in points:
+        bit.add(x, y, w)
+
+    for _ in range(Q):
+        l, d, r, u = map(int, input().split())
+        print(bit.sum(l, d, r, u))
+
+
+# 使用例 3  Library Checker - Point Add Rectangle Sum
+# https://judge.yosupo.jp/problem/point_add_rectangle_sum
+def solve_point_add_rectangle_sum():
+    from sys import stdin
+    input = stdin.buffer.readline
+
+    N, Q = map(int, input().split())
+    points = [tuple(map(int, input().split())) for _ in range(N)]
+    queries = [tuple(map(int, input().split())) for _ in range(Q)]
+
+    # 先読みで登録するのは座標だけ。矩形の境界は登録不要。
+    coords = [(x, y) for x, y, w in points]
+    for query in queries:
+        if query[0] == 0:
+            _, x, y, w = query
+            coords.append((x, y))
+
+    bit = FenwickTree2D(coords)
+    for x, y, w in points:
+        bit.add(x, y, w)
+
+    # 未来の加算を手前の質問に含めないよう、重みは入力順に反映する。
+    for query in queries:
+        if query[0] == 0:
+            _, x, y, w = query
+            bit.add(x, y, w)
+        else:
+            _, l, d, r, u = query
+            print(bit.sum(l, d, r, u))
+
+
+if __name__ == "__main__":
+    # 解く問題に合わせて、呼び出す関数を 1 つ選ぶ。
+    solve_abc106_d()
+    # solve_rectangle_sum()
+    # solve_point_add_rectangle_sum()
